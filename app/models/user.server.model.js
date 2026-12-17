@@ -1,94 +1,64 @@
-// User model
+const mongoose = require('mongoose');
+const crypto = require('node:crypto');
+const { promisify } = require('node:util');
 
-var mongoose = require('mongoose'),
-    crypto = require('crypto'),
-    Schema = mongoose.Schema;
+const pbkdf2 = promisify(crypto.pbkdf2);
 
-var UserSchema = new Schema({
-    firstName: String,
-    lastName: String,
+// PBKDF2-HMAC-SHA512 with OWASP's recommended iteration count. The async version keeps
+// the server responsive while a password is hashed.
+const ITERATIONS = 210000;
+const KEY_LENGTH = 64;
+const DIGEST = 'sha512';
+
+const UserSchema = new mongoose.Schema({
+    firstName: { type: String, trim: true, maxlength: [100, 'First name is too long.'] },
+    lastName: { type: String, trim: true, maxlength: [100, 'Last name is too long.'] },
+    // Optional: the app never sends email, so the demo doesn't need anyone's address.
     email: {
         type: String,
-        match: [/.+\@.+\..+/, "Please fill a valid e-mail address"]
+        trim: true,
+        maxlength: [200, 'Email address is too long.'],
+        match: [/^$|.+@.+\..+/, 'Please enter a valid email address, or leave it empty.'],
     },
     username: {
         type: String,
         unique: true,
-        required: 'Username is required',
-        trim: true
+        required: [true, 'Username is required.'],
+        trim: true,
+        minlength: [3, 'Username must be at least 3 characters.'],
+        maxlength: [50, 'Username must be at most 50 characters.'],
+        match: [/^[A-Za-z0-9_.-]+$/, 'Username may only use letters, numbers, dots, dashes and underscores.'],
     },
     password: {
         type: String,
-        validate: [
-            function (password) {
-                return password && password.length > 6;
-            }, 'Password should be longer'
-        ]
+        required: [true, 'Password is required.'],
+        validate: [(password) => password.length >= 8 && password.length <= 200,
+            'Password must be at least 8 characters.'],
     },
-    salt: {
-        type: String
-    },
-    provider: {
-        type: String,
-        required: 'Provider is required'
-    },
-    providerId: String,
-    providerData: {},
-    created: {
-        type: Date,
-        default: Date.now
-    }
-});
+    salt: String,
+}, { timestamps: true });
 
 UserSchema.virtual('fullName').get(function () {
-    return this.firstName + ' ' + this.lastName;
-}).set(function (fullName) {
-    var splitName = fullName.split(' ');
-    this.firstName = splitName[0] || '';
-    this.lastName = splitName[1] || '';
+    return [this.firstName, this.lastName].filter(Boolean).join(' ');
 });
 
-UserSchema.pre('save', function (next) {
-    if (this.password) {
-        this.salt = new
-        Buffer(crypto.randomBytes(16).toString('base64'), 'base64');
-        this.password = this.hashPassword(this.password);
+// Hash the password when it is set or changed (validation has already checked its length).
+UserSchema.pre('save', async function () {
+    if (this.isModified('password')) {
+        this.salt = crypto.randomBytes(16).toString('base64');
+        this.password = await this.hashPassword(this.password);
     }
-    next();
 });
 
-UserSchema.methods.hashPassword = function (password) {
-    return crypto.pbkdf2Sync(password, this.salt, 10000,
-        64).toString('base64');
+UserSchema.methods.hashPassword = async function (password) {
+    const key = await pbkdf2(String(password), this.salt, ITERATIONS, KEY_LENGTH, DIGEST);
+    return key.toString('base64');
 };
 
-UserSchema.methods.authenticate = function (password) {
-    return this.password === this.hashPassword(password);
+UserSchema.methods.authenticate = async function (password) {
+    const attempt = Buffer.from(await this.hashPassword(password));
+    const stored = Buffer.from(this.password || '');
+    return attempt.length === stored.length && crypto.timingSafeEqual(attempt, stored);
 };
-
-UserSchema.statics.findUniqueUsername = function (username, suffix,
-    callback) {
-    var _this = this;
-    var possibleUsername = username + (suffix || '');
-    _this.findOne({
-        username: possibleUsername
-    }, function (err, user) {
-        if (!err) {
-            if (!user) {
-                callback(possibleUsername);
-            } else {
-                return _this.findUniqueUsername(username, (suffix || 0) +
-                    1, callback);
-            }
-        } else {
-            callback(null);
-        }
-    });
-};
-
-UserSchema.set('toJSON', {
-    getters: true,
-    virtuals: true
-});
 
 mongoose.model('User', UserSchema);

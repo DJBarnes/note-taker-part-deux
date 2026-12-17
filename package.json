@@ -1,18 +1,28 @@
 {
-    "name": "note-taker",
-    "version": "0.0.1",
-    "dependencies": {
-        "express": "~4.16.2",
-        "morgan": "~1.9.0",
-        "compression": "~1.7.1",
-        "body-parser": "~1.18.2",
-        "method-override": "~2.3.10",
-        "ejs": "~2.5.7",
-        "express-session": "~1.15.6",
-        "connect-flash":"~0.1.1",
-        "mongoose": "~5.0.3",
-        "passport": "~0.4.0",
-        "passport-local": "~1.0.0",
-        "passport-facebook": "~2.1.1"
-    }
+  "name": "note-taker",
+  "version": "2.0.0",
+  "description": "Notes with user accounts. Express, EJS, MongoDB (Mongoose) and Passport demo.",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "reset": "node scripts/reset.js",
+    "test": "node --test --test-concurrency=1 'test/**/*.test.js'"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "dependencies": {
+    "compression": "^1.8.2",
+    "connect-mongo": "^6.0.0",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "mongoose": "^9.13.6",
+    "morgan": "^1.12.1",
+    "passport": "^0.7.0",
+    "passport-local": "^1.0.0"
+  }
 }

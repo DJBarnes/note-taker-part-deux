@@ -1,18 +1,16 @@
-<div class="modal" id="destroy-modal" tabindex="-1" role="dialog">
-  <div class="modal-dialog" role="document">
+<div class="modal fade" id="destroy-modal" tabindex="-1" aria-labelledby="destroy-modal-title" aria-hidden="true">
+  <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><%=modal.title %></h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
+        <h2 class="modal-title fs-5" id="destroy-modal-title"><%= modal.title %></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <p><%=modal.body %></p>
+        <p class="mb-0"><%= modal.body %></p>
       </div>
       <div class="modal-footer">
-        <button type="button" id="<%=modal.buttonId %>" class="btn <%=modal.buttonClass %>"><%=modal.action %></button>
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" form="<%= modal.form %>" class="btn <%= modal.buttonClass %>"><%= modal.action %></button>
       </div>
     </div>
   </div>

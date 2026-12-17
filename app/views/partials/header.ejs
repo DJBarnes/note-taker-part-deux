@@ -1,0 +1,13 @@
+<%# The title bar on the notes pages: an optional button on the left, the user and Sign Out on the right. %>
+<div class="d-flex align-items-center gap-2 mb-3">
+  <% if (left === 'add') { %>
+    <a href="/create" class="btn btn-primary" title="New note" aria-label="New note">+</a>
+  <% } else if (left === 'back') { %>
+    <a href="/" class="btn btn-secondary" title="Back to notes" aria-label="Back to notes">&lsaquo;</a>
+  <% } %>
+  <h1 class="h2 mb-0 me-auto">Note Taker</h1>
+  <span class="text-body-secondary d-none d-sm-inline"><%= user.username %></span>
+  <form method="POST" action="/signout" class="m-0">
+    <button type="submit" class="btn btn-outline-secondary">Sign Out</button>
+  </form>
+</div>

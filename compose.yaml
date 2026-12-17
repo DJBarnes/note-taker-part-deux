@@ -1,0 +1,80 @@
+# Note Taker: the Node app, MongoDB 8, and a scheduler that resets the demo every night.
+#
+#   docker compose up -d --build       ->  http://127.0.0.1:${WEB_PORT:-8020}
+#   docker compose exec app npm run reset   ->  reset the demo data now
+#   docker compose run --rm test       ->  runs the test suite (uses its own test database)
+#
+# Settings come from .env (see .env.example).
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  tmpfs:
+    - /tmp
+
+x-app-env: &app-env
+  SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
+  MONGODB_URI: mongodb://mongo:27017/notetaker
+  DEMO_PASSWORD: ${DEMO_PASSWORD:-password}
+  TZ: ${TZ:-America/Detroit}
+
+services:
+  app:
+    <<: *hardening
+    build:
+      context: .
+      target: app
+    image: note-taker
+    environment: *app-env
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8020}:3000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  # Erases all accounts and notes at RESET_HOUR every night and recreates the demo user.
+  scheduler:
+    <<: *hardening
+    image: note-taker
+    command: ["node", "scripts/scheduler.js"]
+    environment:
+      <<: *app-env
+      RESET_HOUR: ${RESET_HOUR:-3}
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  # Only reachable by the other containers (no published port).
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID, CHOWN, DAC_OVERRIDE, FOWNER]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+      start_interval: 1s
+
+  test:
+    build:
+      context: .
+      target: test
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/notetaker-test
+    depends_on:
+      mongo:
+        condition: service_healthy
+    profiles: ["test"]
+
+volumes:
+  mongo-data:

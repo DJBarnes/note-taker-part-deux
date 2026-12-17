@@ -1,22 +1,15 @@
 <!doctype html>
 <html lang="en">
-  <%- include('../partials/head'); %>
-  <body>
-    <div class="container">
-      <%- include('../partials/errors', {errors: errors}); %>
-      <%- include('../partials/messages', {messages: messages}); %>
-      <div class="row justify-content-start">
-        <div class="col-6">
-          <a href="/" class="btn btn-secondary float-left back-chevron"><</a>
-          <h1 class="float-left">Note Taker</h1>
-          <a href="/signout" class="btn btn-secondary float-right back-chevron">Sign Out</a>
-        </div>
-      </div>
-      <form method="POST" action="/store" id="note-form">
-        <%- include('create_edit', {note: note}); %>
-        <input type="submit" class="btn btn-success" value="Save" />
-      </form>
-    </div>
-    <%- include('../partials/scripts'); %>
-  </body>
+<%- include('../partials/head', { title: 'New note' }) %>
+<body>
+  <main class="container py-4 notes-page">
+    <%- include('../partials/header', { left: 'back' }) %>
+    <%- include('../partials/errors') %>
+    <form method="POST" action="/store" id="note-form">
+      <%- include('create_edit') %>
+      <button type="submit" class="btn btn-success">Save</button>
+    </form>
+  </main>
+  <%- include('../partials/scripts') %>
+</body>
 </html>

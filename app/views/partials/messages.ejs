@@ -1,24 +1,14 @@
-<% if (messages.length > 0) { %>
-  <div class="row justify-content-start">
-    <div class="col-6">
-      <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <% if (messages.length > 1) { %>
-          <ul>
-            <% messages.forEach(function(message) { %>
-              <li>
-                <%=message %>
-              </li>
-            <% }) %>
-          </ul>
-        <% } else { %>
-          <% if (messages.length > 0) { %>
-            <%=messages[0] %>
-          <% } %>
-        <% } %>
-        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-    </div>
+<% if (typeof messages !== 'undefined' && messages.length > 0) { %>
+  <div class="alert alert-success alert-dismissible fade show" role="status">
+    <% if (messages.length > 1) { %>
+      <ul class="mb-0">
+        <% messages.forEach(function (message) { %>
+          <li><%= message %></li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <%= messages[0] %>
+    <% } %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
   </div>
 <% } %>

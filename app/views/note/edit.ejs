@@ -1,35 +1,26 @@
 <!doctype html>
 <html lang="en">
-  <%- include('../partials/head'); %>
-  <body>
-    <div class="container">
-      <%- include('../partials/errors', {errors: errors}); %>
-      <%- include('../partials/messages', {messages: messages}); %>
-      <div class="row justify-content-start">
-        <div class="col-6">
-          <a href="/" class="btn btn-secondary float-left back-chevron"><</a>
-          <h1 class="float-left">Note Taker</h1>
-          <a href="/signout" class="btn btn-secondary float-right back-chevron">Sign Out</a>
-        </div>
+<%- include('../partials/head', { title: 'Edit note' }) %>
+<body>
+  <main class="container py-4 notes-page">
+    <%- include('../partials/header', { left: 'back' }) %>
+    <%- include('../partials/errors') %>
+    <form method="POST" action="/update/<%= note._id %>" id="note-form">
+      <%- include('create_edit') %>
+      <div class="d-flex">
+        <button type="submit" class="btn btn-success">Save</button>
+        <button type="button" class="btn btn-danger ms-auto" data-bs-toggle="modal" data-bs-target="#destroy-modal">Delete</button>
       </div>
-      <form method="POST" action="/update/<%=note._id %>" id="note-form">
-        <%- include('create_edit', {note: note}); %>
-        <input type="submit" class="btn btn-success" value="Save" />
-      </form>
-      <div class="row justify-content-start">
-        <div class="col-6">
-          <button id="destroy-button" class="btn btn-danger float-right" data-toggle="modal" data-target="#destroy-modal">Delete</button>
-          <form method="POST" action="/destroy/<%=note._id %>" id="note-destroy-form"></form>
-        </div>
-      </div>
-    </div>
-    <%- include('../partials/modal', {modal: {
-      title: "Confim Deletion",
-      body: "Are you sure you want to delete this Note?",
-      buttonId: "note-destroy-button",
-      buttonClass: "btn-danger",
-      action: "Delete",
-    }}) %>
-    <%- include('../partials/scripts'); %>
-  </body>
+    </form>
+    <form method="POST" action="/destroy/<%= note._id %>" id="note-destroy-form"></form>
+  </main>
+  <%- include('../partials/modal', { modal: {
+    title: 'Delete this note?',
+    body: 'This can\'t be undone.',
+    form: 'note-destroy-form',
+    buttonClass: 'btn-danger',
+    action: 'Delete',
+  } }) %>
+  <%- include('../partials/scripts') %>
+</body>
 </html>
