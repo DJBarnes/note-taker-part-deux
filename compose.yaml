@@ -35,8 +35,13 @@ services:
         condition: service_healthy
 
   # Erases all accounts and notes at RESET_HOUR every night and recreates the demo user.
+  # It runs the app's image; the build settings are repeated so "docker compose up --build" builds it
+  # on a fresh machine instead of trying to download an image called note-taker.
   scheduler:
     <<: *hardening
+    build:
+      context: .
+      target: app
     image: note-taker
     command: ["node", "scripts/scheduler.js"]
     environment:
